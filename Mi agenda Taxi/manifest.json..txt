@@ -1,0 +1,19 @@
+{
+  "name": "Mi Agenda Taxi",
+  "short_name": "Agenda Taxi",
+  "description": "Agenda de reservas de taxi",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f1f1",
+  "theme_color": "#f5c400",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
