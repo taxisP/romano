@@ -1,11 +1,12 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5c400">
-<title>Mi Agenda Taxi</title>
-<link rel="manifest" href="manifest.json">
+<title>MI AGENDA TAXI</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f1f1f1;color:#171717;font-family:Arial,sans-serif}
@@ -16,7 +17,7 @@ main{max-width:650px;margin:auto;padding:14px}
 .card{background:white;border-radius:13px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #0001}
 h2{font-size:18px;margin:0 0 14px}
 label{display:block;font-size:13px;font-weight:bold;margin:11px 0 5px}
-input,textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:16px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:16px;background:white}
 textarea{min-height:65px}
 button{border:0;border-radius:8px;padding:12px;font-weight:bold;cursor:pointer}
 .primary{background:#f5c400;color:#171717;width:100%;margin-top:15px}
@@ -33,15 +34,16 @@ button{border:0;border-radius:8px;padding:12px;font-weight:bold;cursor:pointer}
 .actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
 .actions button{flex:1}
 .muted{color:#777;font-size:12px}
-#search{margin-bottom:10px}
 .empty{text-align:center;color:#777;padding:22px 5px}
 </style>
 </head>
+
 <body>
 <header>
 <h1>🚕 MI AGENDA TAXI</h1>
 <p>Tu trabajo, siempre organizado</p>
 </header>
+
 <main>
 <section class="card">
 <h2>Resumen de trabajo</h2>
@@ -51,32 +53,42 @@ button{border:0;border-radius:8px;padding:12px;font-weight:bold;cursor:pointer}
 <div class="stat"><b id="completed">0</b><span>Realizadas</span></div>
 </div>
 </section>
+
 <section class="card">
 <h2 id="formTitle">＋ Añadir una reserva</h2>
 <form id="bookingForm">
 <input type="hidden" id="editId">
-<label>Fecha *</label><input id="date" type="date" required>
-<label>Hora *</label><input id="time" type="time" required>
-<label>Cliente *</label><input id="client" required>
-<label>Teléfono</label><input id="phone" type="tel">
-<label>Recogida *</label><input id="pickup" required>
-<label>Destino</label><input id="destination">
-<label>Observaciones</label><textarea id="notes"></textarea>
+<label>Fecha *</label>
+<input id="date" type="date" required>
+<label>Hora *</label>
+<input id="time" type="time" required>
+<label>Cliente *</label>
+<input id="client" required>
+<label>Teléfono</label>
+<input id="phone" type="tel">
+<label>Recogida *</label>
+<input id="pickup" required>
+<label>Destino</label>
+<input id="destination">
+<label>Observaciones</label>
+<textarea id="notes"></textarea>
 <button class="primary" type="submit" id="saveButton">GUARDAR RESERVA</button>
 <button type="button" class="small" id="cancelEdit" hidden>Cancelar edición</button>
 </form>
 </section>
+
 <section class="card">
 <h2>Mis servicios</h2>
 <input id="search" placeholder="Buscar cliente o dirección...">
 <label>Mostrar</label>
-<select id="filter" style="width:100%;padding:12px;border-radius:8px">
+<select id="filter">
 <option value="all">Todos</option>
 <option value="pending">Pendientes</option>
 <option value="done">Realizados</option>
 </select>
 <div id="services"></div>
 </section>
+
 <section class="card">
 <h2>Copias de seguridad</h2>
 <p class="muted">Guarda una copia de tus reservas.</p>
@@ -85,60 +97,191 @@ button{border:0;border-radius:8px;padding:12px;font-weight:bold;cursor:pointer}
 <input id="restore" type="file" accept=".json,application/json">
 </section>
 </main>
- </script>
-</body>
- </html> 
+
+<script>
 const KEY="miAgendaTaxi_v1";
 let bookings=[];
-try{bookings=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){}
+
+try {
+bookings=JSON.parse(localStorage.getItem(KEY)||"[]");
+} catch(e) {
+bookings=[];
+}
+
 const el=id=>document.getElementById(id);
 const fields=["date","time","client","phone","pickup","destination","notes"];
-function save(){localStorage.setItem(KEY,JSON.stringify(bookings));render()}
-function reset(){el("bookingForm").reset();el("editId").value="";el("formTitle").textContent="＋ Añadir una reserva";el("saveButton").textContent="GUARDAR RESERVA";el("cancelEdit").hidden=true}
+
+function save(){
+localStorage.setItem(KEY,JSON.stringify(bookings));
+render();
+}
+
+function reset(){
+el("bookingForm").reset();
+el("editId").value="";
+el("formTitle").textContent="＋ Añadir una reserva";
+el("saveButton").textContent="GUARDAR RESERVA";
+el("cancelEdit").hidden=true;
+}
+
 el("bookingForm").onsubmit=e=>{
 e.preventDefault();
-const data={};fields.forEach(f=>data[f]=el(f).value.trim());
+
+const data={};
+fields.forEach(f=>data[f]=el(f).value.trim());
+
 const id=el("editId").value;
-if(id){const i=bookings.findIndex(b=>b.id===id);if(i>=0)bookings[i]={...bookings[i],...data}}
-else bookings.push({...data,id:crypto.randomUUID(),done:false});
-reset();save();
+
+if(id){
+const i=bookings.findIndex(b=>b.id===id);
+if(i>=0)bookings[i]={...bookings[i],...data};
+}else{
+bookings.push({
+...data,
+id:Date.now().toString()+Math.random().toString(16).slice(2),
+done:false
+});
+}
+
+reset();
+save();
 };
+
 el("cancelEdit").onclick=reset;
+
 function edit(id){
-const b=bookings.find(x=>x.id===id);if(!b)return;
+const b=bookings.find(x=>x.id===id);
+if(!b)return;
+
 fields.forEach(f=>el(f).value=b[f]||"");
-el("editId").value=id;el("formTitle").textContent="Editar reserva";
-el("saveButton").textContent="GUARDAR CAMBIOS";el("cancelEdit").hidden=false;
+el("editId").value=id;
+el("formTitle").textContent="Editar reserva";
+el("saveButton").textContent="GUARDAR CAMBIOS";
+el("cancelEdit").hidden=false;
 window.scrollTo({top:0,behavior:"smooth"});
 }
-function remove(id){if(confirm("¿Eliminar reserva?")){bookings=bookings.filter(b=>b.id!==id);save()}}
-function toggle(id){const b=bookings.find(x=>x.id===id);if(b){b.done=!b.done;save()}}
+
+function remove(id){
+if(confirm("¿Eliminar reserva?")){
+bookings=bookings.filter(b=>b.id!==id);
+save();
+}
+}
+
+function toggle(id){
+const b=bookings.find(x=>x.id===id);
+if(b){
+b.done=!b.done;
+save();
+}
+}
+
 function render(){
 el("total").textContent=bookings.length;
 el("pending").textContent=bookings.filter(b=>!b.done).length;
 el("completed").textContent=bookings.filter(b=>b.done).length;
-const q=el("search").value.toLowerCase(),f=el("filter").value;
-const list=[...bookings].sort((a,b)=>(a.date+"T"+a.time).localeCompare(b.date+"T"+b.time)).filter(b=>[b.client,b.phone,b.pickup,b.destination,b.notes].join(" ").toLowerCase().includes(q)&&(f==="all"||(f==="done"?b.done:!b.done)));
-const box=el("services");box.replaceChildren();
-if(!list.length){const p=document.createElement("p");p.className="empty";p.textContent="No hay servicios.";box.append(p);return}
+
+const q=el("search").value.toLowerCase();
+const f=el("filter").value;
+
+const list=[...bookings]
+.sort((a,b)=>(a.date+"T"+a.time).localeCompare(b.date+"T"+b.time))
+.filter(b=>
+[b.client,b.phone,b.pickup,b.destination,b.notes]
+.join(" ").toLowerCase().includes(q) &&
+(f==="all"||(f==="done"?b.done:!b.done))
+);
+
+const box=el("services");
+box.replaceChildren();
+
+if(!list.length){
+const p=document.createElement("p");
+p.className="empty";
+p.textContent="No hay servicios.";
+box.append(p);
+return;
+}
+
 list.forEach(b=>{
-const c=document.createElement("article");c.className="service"+(b.done?" done":"");
-function line(t){const p=document.createElement("p");p.textContent=t;c.append(p)}
-const h=document.createElement("h3");h.textContent=b.date.split("-").reverse().join("/")+" · "+b.time;c.append(h);
-line("Cliente: "+b.client);if(b.phone)line("Teléfono: "+b.phone);
-line("Recogida: "+b.pickup);if(b.destination)line("Destino: "+b.destination);if(b.notes)line("Notas: "+b.notes);
-const a=document.createElement("div");a.className="actions";
-function btn(t,fn){const x=document.createElement("button");x.className="dark small";x.textContent=t;x.onclick=fn;a.append(x)}
-btn(b.done?"Reabrir":"Realizado",()=>toggle(b.id));btn("Editar",()=>edit(b.id));btn("Eliminar",()=>remove(b.id));c.append(a);box.append(c);
+const c=document.createElement("article");
+c.className="service"+(b.done?" done":"");
+
+function line(t){
+const p=document.createElement("p");
+p.textContent=t;
+c.append(p);
+}
+
+const h=document.createElement("h3");
+h.textContent=b.date.split("-").reverse().join("/")+" · "+b.time;
+c.append(h);
+
+line("Cliente: "+b.client);
+if(b.phone)line("Teléfono: "+b.phone);
+line("Recogida: "+b.pickup);
+if(b.destination)line("Destino: "+b.destination);
+if(b.notes)line("Notas: "+b.notes);
+
+const a=document.createElement("div");
+a.className="actions";
+
+function btn(t,fn){
+const x=document.createElement("button");
+x.className="dark small";
+x.textContent=t;
+x.onclick=fn;
+a.append(x);
+}
+
+btn(b.done?"Reabrir":"Realizado",()=>toggle(b.id));
+btn("Editar",()=>edit(b.id));
+btn("Eliminar",()=>remove(b.id));
+
+c.append(a);
+box.append(c);
 });
 }
-el("search").oninput=render;el("filter").onchange=render;
+
+el("search").oninput=render;
+el("filter").onchange=render;
+
 el("backup").onclick=()=>{
-const blob=new Blob([JSON.stringify(bookings,null,2)],{type:"application/json"});
-const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="copia-agenda-taxi.json";a.click();URL.revokeObjectURL(url);
+const blob=new Blob(
+[JSON.stringify(bookings,null,2)],
+{type:"application/json"}
+);
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="copia-agenda-taxi.json";
+a.click();
+URL.revokeObjectURL(url);
 };
+
 el("restore").onchange=async e=>{
-try{const data=JSON.parse(await e.target.files[0].text());if(!Array.isArray(data)||!data.every(b=>b.id&&b.date&&b.time&&b.client&&b.pickup))throw 0;if(confirm("¿Sustituir las reservas actuales?")){bookings=data;save()}}catch(err){alert("Copia no válida")}e.target.value="";
+try{
+const file=e.target.files[0];
+if(!file)return;
+
+const data=JSON.parse(await file.text());
+
+if(!Array.isArray(data)||
+!data.every(b=>b.id&&b.date&&b.time&&b.client&&b.pickup)){
+throw new Error("Copia no válida");
+}
+
+if(confirm("¿Sustituir las reservas actuales?")){
+bookings=data;
+save();
+}
+}catch(err){
+alert("Copia no válida");
+}
+e.target.value="";
 };
+
 render();
-if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
